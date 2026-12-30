@@ -13,6 +13,10 @@ button{background:#333;color:#fff;border:0;font-weight:bold}
 .ed{width:auto;background:#f39c12;padding:8px 14px;margin:4px 4px 0 0}
 .del{width:auto;background:#d33;padding:8px 14px;margin-top:4px}
 label{font-weight:bold}
+.step{display:flex;gap:8px;align-items:center}
+.step button{width:64px;flex:none;font-size:26px;padding:10px 0}
+.step .minus{background:#d33}.step .plus{background:#0a7d3b}
+.step input{text-align:center;font-size:22px;font-weight:bold}
 .row{display:flex;gap:8px}.row button{flex:1;background:#1565c0}
 </style></head><body>
 
@@ -27,22 +31,25 @@ label{font-weight:bold}
 <h1>অ্যাডমিন প্যানেল</h1>
 <label>টাকা নেওয়ার নাম্বার (বিকাশ/নগদ)</label><input id="sNum" type="tel" inputmode="numeric">
 
-<label>ফ্রি ট্রায়াল (দিন)</label><input id="sTrial" type="number" inputmode="numeric">
+<label>ফ্রি ট্রায়াল (দিন)</label>
+<div class="step"><button class="minus" onclick="step('sTrial',-30)">➖</button><input id="sTrial" type="number" inputmode="numeric"><button class="plus" onclick="step('sTrial',30)">➕</button></div>
 <div class="row">
 <button onclick="setTrial(30)">১ মাস</button>
 <button onclick="setTrial(60)">২ মাস</button>
 <button onclick="setTrial(90)">৩ মাস</button>
-</div>
-<div class="row">
-<button onclick="setTrial(180)">৬ মাস</button>
 <button onclick="setTrial(365)">১ বছর</button>
-<button onclick="setTrial(7)">৭ দিন</button>
 </div>
 
-<label>মাসিক প্যাকেজ: মেয়াদ (মাস)</label><input id="sMonthDur" type="number" inputmode="numeric">
-<label>মাসিক প্যাকেজ: টাকা</label><input id="sMonth" type="number" inputmode="numeric">
-<label>বাৎসরিক প্যাকেজ: মেয়াদ (মাস)</label><input id="sYearDur" type="number" inputmode="numeric">
-<label>বাৎসরিক প্যাকেজ: টাকা</label><input id="sYear" type="number" inputmode="numeric">
+<label>মাসিক প্যাকেজ: মেয়াদ (মাস)</label>
+<div class="step"><button class="minus" onclick="step('sMonthDur',-1)">➖</button><input id="sMonthDur" type="number" inputmode="numeric"><button class="plus" onclick="step('sMonthDur',1)">➕</button></div>
+<label>মাসিক প্যাকেজ: টাকা</label>
+<div class="step"><button class="minus" onclick="step('sMonth',-10)">➖</button><input id="sMonth" type="number" inputmode="numeric"><button class="plus" onclick="step('sMonth',10)">➕</button></div>
+
+<label>বাৎসরিক প্যাকেজ: মেয়াদ (মাস)</label>
+<div class="step"><button class="minus" onclick="step('sYearDur',-1)">➖</button><input id="sYearDur" type="number" inputmode="numeric"><button class="plus" onclick="step('sYearDur',1)">➕</button></div>
+<label>বাৎসরিক প্যাকেজ: টাকা</label>
+<div class="step"><button class="minus" onclick="step('sYear',-50)">➖</button><input id="sYear" type="number" inputmode="numeric"><button class="plus" onclick="step('sYear',50)">➕</button></div>
+
 <label>অ্যাডমিন পিন বদলাও</label><input id="sAdminPass" type="tel" inputmode="numeric">
 <button onclick="saveSettings()">সেটিং সেভ করো</button>
 <h1>কাস্টমার তালিকা</h1>
@@ -56,6 +63,12 @@ let users=JSON.parse(localStorage.getItem('payboxUsers')||'[]');
 let set=Object.assign({num:'',trial:30,month:100,monthDur:1,year:1000,yearDur:12,adminPass:'1234'},JSON.parse(localStorage.getItem('payboxSettings')||'{}'));
 function saveUsers(){localStorage.setItem('payboxUsers',JSON.stringify(users))}
 function setTrial(d){$('sTrial').value=d}
+function step(id,amt){let v=(+$(''+id).value||0)+amt;if(v<0)v=0;$(''+id).value=v}
 function checkPin(){if($('pin').value==set.adminPass){$('pinPage').style.display='none';$('admin').style.display='block';$('sNum').value=set.num;$('sTrial').value=set.trial;$('sMonth').value=set.month;$('sMonthDur').value=set.monthDur;$('sYear').value=set.year;$('sYearDur').value=set.yearDur;$('sAdminPass').value=set.adminPass;showUsers()}else alert('পিন ভুল, আবার লেখো')}
 function saveSettings(){set={num:$('sNum').value.trim(),trial:+$('sTrial').value||0,month:+$('sMonth').value||0,monthDur:+$('sMonthDur').value||1,year:+$('sYear').value||0,yearDur:+$('sYearDur').value||12,adminPass:$('sAdminPass').value.trim()||'1234'};localStorage.setItem('payboxSettings',JSON.stringify(set));alert('সেভ হইছে')}
-function showUsers(){$('userList').innerHTML=users.length?users.map((u,i)=>`<div class="card"><b>${u.p}</b><div class="small">মেয়াদ: ${new Date(u.exp).toLocaleDateString('bn-BD')} ${u.blocked?'| <b class="red">বন্ধ</b>':''}</div>${u.req?'<div class="small" style="color:#ef6c00"><b>'+u.req+'</b></div>':''}<button class="ed" onclick="extend(${i},1)">১ মাস বাড়াও</button><button class="ed" onclick="extend(${i},2)">২ মাস বাড়াও</button><button class="ed" onclick="extend(${i},3)">৩ মাস বাড়াও</button><button class="ed" onclick="extend(${i},12)">১ বছর বাড়াও</button><input id="cm${i}" type="number" inputmode="numeric" placeholder="কয় মাস বাড়াবা লেখো"><button class="ed" onclick="extendCustom(${i})">ওই মাস বাড়াও</button><button class="del
+function showUsers(){$('userList').innerHTML=users.length?users.map((u,i)=>`<div class="card"><b>${u.p}</b><div class="small">মেয়াদ: ${new Date(u.exp).toLocaleDateString('bn-BD')} ${u.blocked?'| <b class="red">বন্ধ</b>':''}</div>${u.req?'<div class="small" style="color:#ef6c00"><b>'+u.req+'</b></div>':''}<button class="ed" onclick="extend(${i},1)">১ মাস বাড়াও</button><button class="ed" onclick="extend(${i},2)">২ মাস বাড়াও</button><button class="ed" onclick="extend(${i},3)">৩ মাস বাড়াও</button><button class="ed" onclick="extend(${i},12)">১ বছর বাড়াও</button><input id="cm${i}" type="number" inputmode="numeric" placeholder="কয় মাস বাড়াবা লেখো"><button class="ed" onclick="extendCustom(${i})">ওই মাস বাড়াও</button><button class="del" onclick="toggleBlock(${i})">${u.blocked?'চালু করো':'বন্ধ করো'}</button><input id="np${i}" type="tel" inputmode="numeric" placeholder="নতুন পাসওয়ার্ড লেখো"><button class="ed" onclick="resetPass(${i})">পাসওয়ার্ড বদলাও</button></div>`).join(''):'<div class="card">এখনো কোনো কাস্টমার নাই</div>'}
+function extend(i,months){let u=users[i];let base=new Date(Math.max(Date.now(),u.exp));base.setMonth(base.getMonth()+months);u.exp=base.getTime();u.req='';saveUsers();showUsers();alert('মেয়াদ বাড়ানো হইছে')}
+function extendCustom(i){let m=+$('cm'+i).value;if(!m)return alert('আগে কয় মাস লেখো');extend(i,m)}
+function resetPass(i){let w=$('np'+i).value.trim();if(!w)return alert('আগে নতুন পাসওয়ার্ড লেখো');users[i].w=w;saveUsers();alert('নতুন পাসওয়ার্ড বসছে: '+w)}
+function toggleBlock(i){users[i].blocked=!users[i].blocked;saveUsers();showUsers()}
+</script></body></html>
