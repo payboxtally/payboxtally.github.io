@@ -25,19 +25,27 @@ function register(){
  var p=$('phone').value.trim(),w=$('pass').value.trim();
  if(!p||!w)return alert('নাম্বার আর পাসওয়ার্ড লেখো');
  if(users.find(function(u){return u.p==p}))return alert('এই নাম্বারে অ্যাকাউন্ট আছে, ঢোকো বাটনে চাপ দাও');
- users.push({p:p,w:w,exp:Date.now()+set.trial*864e5,blocked:false,req:''});saveUsers();
+ users.push({p:p,w:w,start:Date.now(),exp:Date.now()+set.trial*864e5,blocked:false,req:''});saveUsers();
  alert('অ্যাকাউন্ট হইছে, '+bn(set.trial)+' দিন ফ্রি পাইছো');login();
+}
+function loadData(){
+ custs=JSON.parse(localStorage.getItem('tally_'+me.p)||'[]');
+ sups=JSON.parse(localStorage.getItem('sup_'+me.p)||'[]');
+ stks=JSON.parse(localStorage.getItem('stk_'+me.p)||'[]');
 }
 function login(){
  var p=$('phone').value.trim(),w=$('pass').value.trim();
  me=users.find(function(u){return u.p==p&&u.w==w});
  if(!me)return alert('নাম্বার বা পাসওয়ার্ড ভুল');
  if(me.blocked)return alert('তোমার অ্যাকাউন্ট বন্ধ করা হইছে');
- custs=JSON.parse(localStorage.getItem('tally_'+me.p)||'[]');
- sups=JSON.parse(localStorage.getItem('sup_'+me.p)||'[]');
- stks=JSON.parse(localStorage.getItem('stk_'+me.p)||'[]');
+ localStorage.setItem('payboxSession',me.p);
+ loadData();
  if(Date.now()>me.exp){showSub();return}
  goHome();
+}
+function logout(){
+ localStorage.removeItem('payboxSession');
+ me=null;showLogin();
 }
 function goHome(){
  $('page').innerHTML='<img class="logo" style="width:90px;height:90px" src="IMG-20261230-WA0107.webp"><h1>বাকির খাতা</h1>'
@@ -48,11 +56,19 @@ function goHome(){
  +'<div class="icon" onclick="showStock()"><div class="em">📦</div><div class="tx">স্টক</div></div>'
  +'<div class="icon" onclick="showHelp()"><div class="em">🎧</div><div class="tx">কাস্টমার হেল্প</div></div>'
  +'<div class="icon" onclick="showSub()"><div class="em">⭐</div><div class="tx">সাবস্ক্রিপশন</div></div>'
- +'</div><button style="background:#d33" onclick="location.reload()">লগআউট</button>';
+ +'</div><button style="background:#d33" onclick="logout()">লগআউট</button>';
  window.scrollTo(0,0);
 }
 function showHelp(){
  $('page').innerHTML='<button style="background:#555" onclick="goHome()">⬅ পিছনে যাও</button>'
  +'<h1>🎧 কাস্টমার হেল্প</h1><div class="card"><div class="small">সমস্যা হলে মেসেজ দাও অথবা কল করো</div>'+helpHTML()+'</div>';
 }
-showLogin();
+function initSession(){
+ var sess=localStorage.getItem('payboxSession');
+ me=sess?users.find(function(u){return u.p==sess}):null;
+ if(me&&!me.blocked){
+  loadData();
+  if(Date.now()>me.exp)showSub();else goHome();
+ }else showLogin();
+}
+setTimeout(initSession,0);
