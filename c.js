@@ -5,7 +5,7 @@ function showStock(){
  +'<button onclick="addStock()">➕ যোগ করো</button>';
  if(!stks.length)h+='<div class="small">এখনো কোনো মাল নাই</div>';
  stks.forEach(function(s,i){
-  h+='<div class="card"><div class="nm" style="font-size:20px;font-weight:bold">'+s.name+'</div>'
+  h+='<div class="card"><div style="font-size:20px;font-weight:bold">'+s.name+'</div>'
   +'<div class="qty"><button onclick="chgQty('+i+',-1)">➖</button>'
   +'<div class="n">'+bn(s.qty)+' টা</div>'
   +'<button onclick="chgQty('+i+',1)">➕</button></div>'
@@ -49,10 +49,10 @@ function showSub(){
   +'<div class="price">'+bn(p.price)+' ৳</div>'
   +'<div class="small">এইটাতে চাপ দাও</div></div>';
  });
- h+='<div class="card"><div class="small">বিকাশ / নগদ নাম্বার</div>'
+ h+='<div class="card"><div class="small">বিকাশ সেন্ড মানি নাম্বার</div>'
  +'<div class="paynum">'+(set.num||'নাম্বার বসানো নাই')+'</div>'
  +(set.num?'<button onclick="copyNum()">📋 নাম্বার কপি করো</button>':'')
- +'<div class="small">টাকা পাঠিয়ে স্ক্রিনশটটা বসাও</div>'
+ +'<div class="small">বিকাশে সেন্ড মানি করে স্ক্রিনশটটা বসাও</div>'
  +'<label class="btn" style="background:#1565c0">📷 স্ক্রিনশট বসাও<input type="file" accept="image/*" style="display:none" onchange="setShot(this)"></label>'
  +'<img id="shotPrev">'
  +'<input id="trx" placeholder="TrxID লেখো">'
@@ -77,7 +77,7 @@ function sendReq(){
  if(!selPlan)return alert('আগে একটা প্যাকেজে চাপ দাও');
  var t=$('trx').value.trim();
  if(!t&&!shotData)return alert('TrxID লেখো অথবা স্ক্রিনশট বসাও');
- me.req=selPlan.label+' - '+selPlan.price+' টাকা'+(t?' - TrxID: '+t:'')+(shotData?' - স্ক্রিনশট দিছে':'');
+ me.req=selPlan.label+' - '+selPlan.price+' টাকা বিকাশ সেন্ড মানি'+(t?' - TrxID: '+t:'')+(shotData?' - স্ক্রিনশট দিছে':'');
  saveUsers();
  alert('পাঠানো হইছে, টাকা পাইলে মেয়াদ বাড়িয়ে দেওয়া হবে');
 }
