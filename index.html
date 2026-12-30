@@ -30,7 +30,15 @@ label{font-weight:bold}
 <input id="pass" type="password" inputmode="numeric" placeholder="পাসওয়ার্ড">
 <button onclick="doLogin()">লগইন করো</button>
 <button class="b2" onclick="doSignup()">নতুন অ্যাকাউন্ট খোলো</button>
-<button class="adm" onclick="adminLogin()">🔐 অ্যাডমিন প্যানেল</button>
+<button class="adm" onclick="openPin()">🔐 অ্যাডমিন প্যানেল</button>
+</div>
+
+<div id="pinPage" style="display:none">
+<img class="logo" src="IMG-20261230-WA0107.webp">
+<h1>অ্যাডমিন পিন</h1>
+<input id="pin" type="password" inputmode="numeric" placeholder="পিন লেখো">
+<button onclick="checkPin()">ঢোকো</button>
+<button class="back" onclick="backLogin()">⬅ পিছনে যাও</button>
 </div>
 
 <div id="subPage" style="display:none">
@@ -92,7 +100,9 @@ const names={baki:'বাকির খাতা',supplier:'সাপ্লায
 const ph={baki:'কাস্টমারের নাম',supplier:'সাপ্লায়ারের নাম',stock:'পণ্যের নাম'};
 const days=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
 function saveUsers(){localStorage.setItem('payboxUsers',JSON.stringify(users))}
-function adminLogin(){let pin=prompt('অ্যাডমিন পিন লেখো');if(pin==set.adminPass)showAdmin();else if(pin)alert('পিন ভুল')}
+function openPin(){$('login').style.display='none';$('pinPage').style.display='block'}
+function backLogin(){$('pinPage').style.display='none';$('login').style.display='block'}
+function checkPin(){if($('pin').value==set.adminPass){$('pinPage').style.display='none';showAdmin()}else alert('পিন ভুল, আবার লেখো')}
 function doSignup(){let p=$('phone').value.trim(),w=$('pass').value;if(!p||!w)return alert('নাম্বার আর পাসওয়ার্ড লেখো');if(users.find(u=>u.p==p))return alert('এই নাম্বারে অ্যাকাউন্ট আছে, লগইন করো');let u={p,w,exp:Date.now()+set.trial*864e5,blocked:false,req:''};users.push(u);saveUsers();me=u;enter()}
 function doLogin(){let p=$('phone').value.trim(),w=$('pass').value;let u=users.find(u=>u.p==p&&u.w==w);if(!u)return alert('নাম্বার বা পাসওয়ার্ড ভুল');me=u;enter()}
 function enter(){if(me.blocked)return alert('অ্যাকাউন্ট বন্ধ আছে, অ্যাডমিনের সাথে যোগাযোগ করো');$('login').style.display='none';if(Date.now()>me.exp)return showSub();$('app').style.display='block';$('myInfo').innerHTML='নাম্বার: <b>'+me.p+'</b><br>মেয়াদ আছে: <b>'+new Date(me.exp).toLocaleDateString('bn-BD')+'</b>'}
@@ -100,4 +110,20 @@ function showSub(){$('login').style.display='none';$('app').style.display='none'
 function paid(){me.req='টাকা পাঠাইছে: '+new Date().toLocaleString('bn-BD');saveUsers();alert('খবর পাঠানো হইছে, অ্যাডমিন চালু করে দিলে ঢুকতে পারবা')}
 function showAdmin(){$('login').style.display='none';$('admin').style.display='block';$('sNum').value=set.num;$('sTrial').value=set.trial;$('sMonth').value=set.month;$('sYear').value=set.year;$('sAdminPass').value=set.adminPass;showUsers()}
 function saveSettings(){set={num:$('sNum').value.trim(),trial:+$('sTrial').value||0,month:+$('sMonth').value||0,year:+$('sYear').value||0,adminPass:$('sAdminPass').value.trim()||'1234'};localStorage.setItem('payboxSettings',JSON.stringify(set));alert('সেভ হইছে')}
-function showUsers(){$('userList').innerHTML=users.length?users.map((u,i)=>`<div class="card"><b>${u.p}</b><div class="small">মেয়াদ: ${new Date(u.exp).toLocaleDateString('bn-BD')} ${u.blocked?'| <b class="red">বন্ধ</b>':''}</div>${u.req?'<div class="small" style="color:#ef6c00"><b>'+u.req+'</b></div>':''}<button class="ed" onclick
+function showUsers(){$('userList').innerHTML=users.length?users.map((u,i)=>`<div class="card"><b>${u.p}</b><div class="small">মেয়াদ: ${new Date(u.exp).toLocaleDateString('bn-BD')} ${u.blocked?'| <b class="red">বন্ধ</b>':''}</div>${u.req?'<div class="small" style="color:#ef6c00"><b>'+u.req+'</b></div>':''}<button class="ed" onclick="extend(${i},30)">১ মাস বাড়াও</button><button class="ed" onclick="extend(${i},365)">১ বছর বাড়াও</button><button class="ed" onclick="resetPass(${i})">পাসওয়ার্ড রিসেট</button><button class="del" onclick="toggleBlock(${i})">${u.blocked?'চালু করো':'বন্ধ করো'}</button></div>`).join(''):'<div class="card">এখনো কোনো কাস্টমার নাই</div>'}
+function extend(i,d){let u=users[i];u.exp=Math.max(Date.now(),u.exp)+d*864e5;u.req='';saveUsers();showUsers();alert('মেয়াদ বাড়ানো হইছে')}
+function resetPass(i){let w=prompt('নতুন পাসওয়ার্ড লেখো');if(!w)return;users[i].w=w;saveUsers();alert('নতুন পাসওয়ার্ড বসছে: '+w)}
+function toggleBlock(i){users[i].blocked=!users[i].blocked;saveUsers();showUsers()}
+function logout(){location.reload()}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:'application/json'}));a.download='paybox-backup.json';a.click()}
+function openBook(k){cur=k;$('home').style.display='none';$('book').style.display='block';$('title').textContent=names[k];$('nm').placeholder=ph[k];$('amt').placeholder=k=='stock'?'পরিমাণ কত?':'টাকার পরিমাণ';resetForm();show()}
+function goHome(){$('book').style.display='none';$('home').style.display='block'}
+$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=200;let x=c.getContext('2d');let s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,200,200);photoData=c.toDataURL('image/jpeg',.7)};img.src=URL.createObjectURL(f)};
+function save(){localStorage.setItem('paybox4',JSON.stringify(all));show()}
+function resetForm(){editIndex=-1;photoData='';$('nm').value='';$('desc').value='';$('amt').value='';$('photo').value='';$('type').value='1';$('dt').value=new Date().toISOString().slice(0,10);$('btn').textContent='যোগ করো';$('cancel').style.display='none'}
+function add(){let n=$('nm').value.trim(),a=+$('amt').value,d=$('dt').value;if(!n||!a||!d)return alert('নাম, তারিখ আর টাকা/পরিমাণ লেখো');let item={n,a:a*+$('type').value,d,ds:$('desc').value.trim(),img:photoData};if(editIndex>=0){if(!item.img)item.img=all[cur][editIndex].img;all[cur][editIndex]=item}else all[cur].push(item);resetForm();save()}
+function edit(i){let x=all[cur][i];editIndex=i;$('nm').value=x.n;$('amt').value=Math.abs(x.a);$('type').value=x.a>=0?'1':'-1';$('dt').value=x.d;$('desc').value=x.ds||'';$('btn').textContent='বদলে সংরক্ষণ করো';$('cancel').style.display='block';window.scrollTo(0,0)}
+function del(i){if(confirm('মুছে ফেলবা?')){all[cur].splice(i,1);save()}}
+function show(){let p=0,m=0;$('list').innerHTML=all[cur].map((x,i)=>{if(x.a>=0)p+=x.a;else m+=-x.a;let day=days[new Date(x.d+'T00:00:00').getDay()];let pic=x.img?`<img src="${x.img}">`:`<div class="avatar">${x.n[0]}</div>`;return `<div class="card flex">${pic}<div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:20px">${x.n}</b><b class="${x.a>=0?'green':'red'}">${cur=='stock'?x.a:'৳ '+x.a}</b></div><div class="small">তারিখ: ${x.d}, ${day}</div><div class="small">বিবরণ: ${x.ds||'-'}</div><div style="margin-top:8px"><button class="ed" onclick="edit(${i})">এডিট</button><button class="del" onclick="del(${i})">মুছো</button></div></div></div>`}).join('');$('plus').textContent=(cur=='stock'?'':'৳ ')+p;$('minus').textContent=(cur=='stock'?'':'৳ ')+m}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
