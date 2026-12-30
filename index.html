@@ -1,27 +1,49 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a7d3b">
+<link rel="manifest" href="manifest.json">
 <title>PayBox Tally</title>
 <style>
 body{font-family:sans-serif;margin:0;background:#f4f6f8;padding:16px}
-h1{text-align:center;color:#0a7d3b}
+h1{text-align:center;color:#0a7d3b;margin:6px}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{background:#ddd;color:#333;font-size:16px;padding:12px 4px}
+.tabs button.on{background:#0a7d3b;color:#fff}
 input,button{width:100%;padding:14px;margin:6px 0;font-size:18px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}
 button{background:#0a7d3b;color:#fff;border:0;font-weight:bold}
-.card{background:#fff;padding:14px;margin:10px 0;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.card{background:#fff;padding:14px;margin:10px 0;border-radius:12px}
+.row{display:flex;justify-content:space-between}
+.small{color:#555;font-size:15px;margin-top:4px}
+.ed{width:auto;background:#f39c12;padding:8px 12px;margin-right:6px}
 .del{width:auto;background:#d33;padding:8px 12px}
-#total{font-size:24px;font-weight:bold;text-align:center;background:#fff;padding:16px;border-radius:12px}
+#total{font-size:22px;font-weight:bold;text-align:center;background:#fff;padding:16px;border-radius:12px}
+#cancel{background:#888;display:none}
 </style></head><body>
 <h1>PayBox Tally</h1>
-<input id="nm" placeholder="নাম লেখো">
-<input id="amt" type="number" placeholder="টাকার পরিমাণ">
-<button onclick="add()">যোগ করো</button>
+<div class="tabs">
+<button id="t-stock" onclick="tab('stock')">স্টক হিসাব</button>
+<button id="t-supplier" onclick="tab('supplier')">সাপ্লায়ার হিসাব</button>
+<button id="t-baki" onclick="tab('baki')">বাকির খাতা</button>
+</div>
+<input id="nm"><input id="dt" type="date">
+<input id="desc" placeholder="বিবরণ: কিসের জন্য?">
+<input id="amt" type="number">
+<button id="btn" onclick="add()">যোগ করো</button>
+<button id="cancel" onclick="resetForm()">বাতিল করো</button>
 <p id="total"></p><div id="list"></div>
 <script>
-let data=JSON.parse(localStorage.getItem('paybox')||'[]');
 const $=id=>document.getElementById(id);
-function save(){localStorage.setItem('paybox',JSON.stringify(data));show()}
-function add(){let n=$('nm').value.trim(),a=+$('amt').value;if(!n||!a)return alert('নাম আর টাকা দুইটাই লেখো');data.push({n,a});$('nm').value='';$('amt').value='';save()}
-function del(i){data.splice(i,1);save()}
-function show(){let t=0;$('list').innerHTML=data.map((x,i)=>{t+=x.a;return `<div class="card"><span><b>${x.n}</b><br>৳ ${x.a}</span><button class="del" onclick="del(${i})">মুছো</button></div>`}).join('');$('total').textContent='মোট: ৳ '+t}
-show();
+let cur='baki',editIndex=-1;
+let all=JSON.parse(localStorage.getItem('paybox3')||'{"stock":[],"supplier":[],"baki":[]}');
+const label={stock:['পণ্যের নাম','পরিমাণ কত?','মোট পরিমাণ: '],supplier:['সাপ্লায়ারের নাম','টাকার পরিমাণ','মোট: ৳ '],baki:['নাম লেখো','টাকার পরিমাণ','মোট বাকি: ৳ ']};
+function tab(k){cur=k;resetForm();['stock','supplier','baki'].forEach(x=>$('t-'+x).className=x==k?'on':'');$('nm').placeholder=label[k][0];$('amt').placeholder=label[k][1];show()}
+function save(){localStorage.setItem('paybox3',JSON.stringify(all));show()}
+function resetForm(){editIndex=-1;$('nm').value='';$('desc').value='';$('amt').value='';$('dt').value=new Date().toISOString().slice(0,10);$('btn').textContent='যোগ করো';$('cancel').style.display='none'}
+function add(){let n=$('nm').value.trim(),a=+$('amt').value,d=$('dt').value,ds=$('desc').value.trim();if(!n||!a||!d)return alert('নাম, তারিখ আর পরিমাণ/টাকা লেখো');let item={n,a,d,ds};if(editIndex>=0)all[cur][editIndex]=item;else all[cur].push(item);resetForm();save()}
+function edit(i){let x=all[cur][i];editIndex=i;$('nm').value=x.n;$('amt').value=x.a;$('dt').value=x.d;$('desc').value=x.ds||'';$('btn').textContent='বদলে সংরক্ষণ করো';$('cancel').style.display='block';window.scrollTo(0,0)}
+function del(i){if(confirm('মুছে ফেলবা?')){all[cur].splice(i,1);save()}}
+function show(){let t=0;$('list').innerHTML=all[cur].map((x,i)=>{t+=x.a;return `<div class="card"><div class="row"><b>${x.n}</b><b>${cur=='stock'?x.a:'৳ '+x.a}</b></div><div class="small">তারিখ: ${x.d}</div><div class="small">বিবরণ: ${x.ds||'-'}</div><div style="margin-top:8px"><button class="ed" onclick="edit(${i})">এডিট</button><button class="del" onclick="del(${i})">মুছো</button></div></div>`}).join('');$('total').textContent=label[cur][2]+t}
+tab('baki');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
