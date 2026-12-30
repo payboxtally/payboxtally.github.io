@@ -1,78 +1,20 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#333333">
-<link rel="icon" href="IMG-20261230-WA0107.webp">
-<title>PayBox Admin</title>
+<title>অ্যাডমিন</title>
 <style>
-*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#f0f0f0;padding:16px}
-h1{text-align:center;color:#333}.logo{display:block;width:130px;height:130px;object-fit:cover;border-radius:24px;margin:0 auto}
-input,button{width:100%;padding:14px;margin:6px 0;font-size:18px;border-radius:12px;border:1px solid #ccc}
-button{background:#333;color:#fff;border:0;font-weight:bold}
-.card{background:#fff;padding:14px;margin:10px 0;border-radius:16px}
-.small{color:#555;font-size:15px;margin-top:3px}.red{color:#d33}
-.ed{width:auto;background:#f39c12;padding:8px 14px;margin:4px 4px 0 0}
-.del{width:auto;background:#d33;padding:8px 14px;margin-top:4px}
-label{font-weight:bold}
-.step{display:flex;gap:8px;align-items:center}
-.step button{width:64px;flex:none;font-size:26px;padding:10px 0}
-.step .minus{background:#d33}.step .plus{background:#0a7d3b}
-.step input{text-align:center;font-size:22px;font-weight:bold}
-.row{display:flex;gap:8px}.row button{flex:1;background:#1565c0}
-.shot{width:100%;border-radius:12px;margin:6px 0}
+*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#eef5f0;padding:16px}
+h1{text-align:center;color:#0a7d3b}
+input,button{display:block;width:100%;padding:14px;margin:6px 0;font-size:18px;border-radius:12px;border:1px solid #ccc;background:#fff}
+button{background:#0a7d3b;color:#fff;border:0;font-weight:bold}
+.card{background:#fff;padding:14px;margin:10px 0;border-radius:16px;box-shadow:0 2px 6px #0001}
+.small{color:#555;font-size:15px;text-align:center}
+label{font-weight:bold;display:block;margin-top:10px}
+.req{background:#fff3cd;border:2px solid #f39c12}
+.row{display:flex;gap:6px}.row button{flex:1;padding:10px 2px;font-size:15px}
+.red{background:#d33}.orange{background:#f39c12}.blue{background:#1565c0}
 </style></head><body>
-
-<div id="pinPage">
-<img class="logo" src="IMG-20261230-WA0107.webp">
-<h1>অ্যাডমিন পিন</h1>
-<input id="pin" type="password" inputmode="numeric" placeholder="পিন লেখো">
-<button onclick="checkPin()">ঢোকো</button>
-</div>
-
-<div id="admin" style="display:none">
-<h1>অ্যাডমিন প্যানেল</h1>
-<label>টাকা নেওয়ার নাম্বার (বিকাশ/নগদ)</label><input id="sNum" type="tel" inputmode="numeric">
-<label>কাস্টমার সেবার মোবাইল নাম্বার (কল যাবে)</label><input id="sSupport" type="tel" inputmode="numeric" placeholder="যেমন: 01XXXXXXXXX">
-<label>Messenger লিংক</label><input id="sMessenger" placeholder="যেমন: https://m.me/tomarname">
-
-<label>ফ্রি ট্রায়াল (দিন)</label>
-<div class="step"><button class="minus" onclick="step('sTrial',-30)">➖</button><input id="sTrial" type="number" inputmode="numeric"><button class="plus" onclick="step('sTrial',30)">➕</button></div>
-<div class="row">
-<button onclick="setTrial(30)">১ মাস</button>
-<button onclick="setTrial(60)">২ মাস</button>
-<button onclick="setTrial(90)">৩ মাস</button>
-<button onclick="setTrial(365)">১ বছর</button>
-</div>
-
-<label>মাসিক প্যাকেজ: মেয়াদ (মাস)</label>
-<div class="step"><button class="minus" onclick="step('sMonthDur',-1)">➖</button><input id="sMonthDur" type="number" inputmode="numeric"><button class="plus" onclick="step('sMonthDur',1)">➕</button></div>
-<label>মাসিক প্যাকেজ: টাকা</label>
-<div class="step"><button class="minus" onclick="step('sMonth',-10)">➖</button><input id="sMonth" type="number" inputmode="numeric"><button class="plus" onclick="step('sMonth',10)">➕</button></div>
-
-<label>বাৎসরিক প্যাকেজ: মেয়াদ (মাস)</label>
-<div class="step"><button class="minus" onclick="step('sYearDur',-1)">➖</button><input id="sYearDur" type="number" inputmode="numeric"><button class="plus" onclick="step('sYearDur',1)">➕</button></div>
-<label>বাৎসরিক প্যাকেজ: টাকা</label>
-<div class="step"><button class="minus" onclick="step('sYear',-50)">➖</button><input id="sYear" type="number" inputmode="numeric"><button class="plus" onclick="step('sYear',50)">➕</button></div>
-
-<label>অ্যাডমিন পিন বদলাও</label><input id="sAdminPass" type="tel" inputmode="numeric">
-<button onclick="saveSettings()">সেটিং সেভ করো</button>
-<h1>কাস্টমার তালিকা</h1>
-<div id="userList"></div>
-<button style="background:#d33" onclick="location.reload()">লগআউট</button>
-</div>
-
-<script>
-const $=id=>document.getElementById(id);
-let users=JSON.parse(localStorage.getItem('payboxUsers')||'[]');
-let set=Object.assign({num:'',support:'',messenger:'',trial:30,month:100,monthDur:1,year:1000,yearDur:12,adminPass:'1234'},JSON.parse(localStorage.getItem('payboxSettings')||'{}'));
-function saveUsers(){localStorage.setItem('payboxUsers',JSON.stringify(users))}
-function setTrial(d){$('sTrial').value=d}
-function step(id,amt){let v=(+$(id).value||0)+amt;if(v<0)v=0;$(id).value=v}
-function checkPin(){if($('pin').value==set.adminPass){$('pinPage').style.display='none';$('admin').style.display='block';$('sNum').value=set.num;$('sSupport').value=set.support;$('sMessenger').value=set.messenger;$('sTrial').value=set.trial;$('sMonth').value=set.month;$('sMonthDur').value=set.monthDur;$('sYear').value=set.year;$('sYearDur').value=set.yearDur;$('sAdminPass').value=set.adminPass;showUsers()}else alert('পিন ভুল, আবার লেখো')}
-function saveSettings(){set={num:$('sNum').value.trim(),support:$('sSupport').value.trim(),messenger:$('sMessenger').value.trim(),trial:+$('sTrial').value||0,month:+$('sMonth').value||0,monthDur:+$('sMonthDur').value||1,year:+$('sYear').value||0,yearDur:+$('sYearDur').value||12,adminPass:$('sAdminPass').value.trim()||'1234'};localStorage.setItem('payboxSettings',JSON.stringify(set));alert('সেভ হইছে')}
-function showUsers(){$('userList').innerHTML=users.length?users.map((u,i)=>`<div class="card"><b>${u.p}</b><div class="small">মেয়াদ: ${new Date(u.exp).toLocaleDateString('bn-BD')} ${u.blocked?'| <b class="red">বন্ধ</b>':''}</div>${u.req?'<div class="small" style="color:#ef6c00"><b>'+u.req+'</b></div>':''}${u.payTxn?'<div class="small">ট্রানজেকশন আইডি: <b>'+u.payTxn+'</b></div>':''}${u.payImg?'<img class="shot" src="'+u.payImg+'">':''}<button class="ed" onclick="extend(${i},1)">১ মাস বাড়াও</button><button class="ed" onclick="extend(${i},2)">২ মাস বাড়াও</button><button class="ed" onclick="extend(${i},3)">৩ মাস বাড়াও</button><button class="ed" onclick="extend(${i},12)">১ বছর বাড়াও</button><input id="cm${i}" type="number" inputmode="numeric" placeholder="কয় মাস বাড়াবা লেখো"><button class="ed" onclick="extendCustom(${i})">ওই মাস বাড়াও</button><button class="del" onclick="toggleBlock(${i})">${u.blocked?'চালু করো':'বন্ধ করো'}</button><input id="np${i}" type="tel" inputmode="numeric" placeholder="নতুন পাসওয়ার্ড লেখো"><button class="ed" onclick="resetPass(${i})">পাসওয়ার্ড বদলাও</button></div>`).join(''):'<div class="card">এখনো কোনো কাস্টমার নাই</div>'}
-function extend(i,months){let u=users[i];let base=new Date(Math.max(Date.now(),u.exp));base.setMonth(base.getMonth()+months);u.exp=base.getTime();u.req='';u.payTxn='';u.payImg='';saveUsers();showUsers();alert('মেয়াদ বাড়ানো হইছে')}
-function extendCustom(i){let m=+$('cm'+i).value;if(!m)return alert('আগে কয় মাস লেখো');extend(i,m)}
-function resetPass(i){let w=$('np'+i).value.trim();if(!w)return alert('আগে নতুন পাসওয়ার্ড লেখো');users[i].w=w;saveUsers();alert('নতুন পাসওয়ার্ড বসছে: '+w)}
-function toggleBlock(i){users[i].blocked=!users[i].blocked;saveUsers();showUsers()}
-</script></body></html>
+<div id="page"></div>
+<script src="d.js"></script>
+<script src="e.js"></script>
+</body></html>
