@@ -1,129 +1,126 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a7d3b">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="IMG-20261230-WA0107.webp">
-<title>PayBox Tally Khata</title>
+<meta name="theme-color" content="#333333">
+<title>PayBox Tally</title>
 <style>
-*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#eef3f0;padding:16px}
-h1{text-align:center;color:#0a7d3b}.logo{display:block;width:150px;height:150px;object-fit:cover;border-radius:28px;margin:0 auto}
-.big{display:block;width:100%;padding:34px 10px;margin:16px 0;font-size:28px;font-weight:bold;color:#fff;border:0;border-radius:20px}
-.b1{background:#0a7d3b}.b2{background:#1565c0}.b3{background:#ef6c00}
-input,select,button{width:100%;padding:14px;margin:6px 0;font-size:18px;border-radius:12px;border:1px solid #ccc}
-button{background:#0a7d3b;color:#fff;border:0;font-weight:bold}
-.sum{display:flex;gap:10px}.sum div{flex:1;background:#fff;border-radius:16px;padding:16px;text-align:center;font-size:18px}
-.sum b{display:block;font-size:26px;margin-top:6px}.green{color:#0a7d3b}.red{color:#d33}
-.card{background:#fff;padding:14px;margin:10px 0;border-radius:16px}
-.flex{display:flex;gap:12px}.card img,.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#0a7d3b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;flex:none}
-.small{color:#555;font-size:15px;margin-top:3px}
-.ed{width:auto;background:#f39c12;padding:8px 14px;margin:4px 4px 0 0}
-.del{width:auto;background:#d33;padding:8px 14px;margin-top:4px}
-#cancel{background:#888;display:none}.back{background:#555}.logout{background:#d33}.backup{background:#6a1b9a}.sub{background:#ef6c00}.adm{background:#333}
-label{font-weight:bold}
+*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#f0f0f0;padding:16px}
+h1{text-align:center;color:#333}.logo{display:block;width:130px;height:130px;object-fit:cover;border-radius:24px;margin:0 auto}
+input,button{width:100%;padding:14px;margin:6px 0;font-size:18px;border-radius:12px;border:1px solid #ccc}
+button{background:#333;color:#fff;border:0;font-weight:bold}
+.card{background:#fff;padding:14px;margin:10px 0;border-radius:16px;box-shadow:0 2px 6px #0002}
+.name{font-size:22px;font-weight:bold}
+.bal{font-size:30px;font-weight:bold;text-align:center;margin:8px 0}
+.tot{display:flex;gap:8px;text-align:center;font-weight:bold}
+.tot div{flex:1;padding:8px;border-radius:10px}
+.got{background:#e6f6ec;color:#0a7d3b}.gave{background:#fdecec;color:#d33}
+.two{display:flex;gap:8px}
+.two div{flex:1}
+.two label{font-weight:bold;display:block;text-align:center;margin-top:8px}
+.two .lg{color:#0a7d3b}.two .lr{color:#d33}
+#inGot{border:2px solid #0a7d3b;text-align:center}
+.two input{text-align:center;font-size:20px;font-weight:bold}
+.inG{border:2px solid #0a7d3b!important}.inR{border:2px solid #d33!important}
+.hist{font-size:15px;color:#444;border-top:1px solid #eee;padding:6px 0;display:flex;justify-content:space-between}
+.hist button{width:auto;padding:2px 10px;margin:0;background:#d33;font-size:14px}
+.del{width:auto;background:#d33;padding:8px 14px}
+.small{color:#555;text-align:center}
 </style></head><body>
 
-<div id="login">
+<div id="loginPage">
 <img class="logo" src="IMG-20261230-WA0107.webp">
-<h1>PayBox Tally Khata</h1>
+<h1>PayBox Tally</h1>
 <input id="phone" type="tel" inputmode="numeric" placeholder="মোবাইল নাম্বার">
 <input id="pass" type="password" inputmode="numeric" placeholder="পাসওয়ার্ড">
-<button onclick="doLogin()">লগইন করো</button>
-<button class="b2" onclick="doSignup()">নতুন অ্যাকাউন্ট খোলো</button>
-<button class="adm" onclick="openPin()">🔐 অ্যাডমিন প্যানেল</button>
-</div>
-
-<div id="pinPage" style="display:none">
-<img class="logo" src="IMG-20261230-WA0107.webp">
-<h1>অ্যাডমিন পিন</h1>
-<input id="pin" type="password" inputmode="numeric" placeholder="পিন লেখো">
-<button onclick="checkPin()">ঢোকো</button>
-<button class="back" onclick="backLogin()">⬅ পিছনে যাও</button>
+<button onclick="login()">ঢোকো</button>
+<button style="background:#1565c0" onclick="register()">নতুন অ্যাকাউন্ট খোলো</button>
 </div>
 
 <div id="subPage" style="display:none">
-<h1>সাবস্ক্রিপশন</h1>
+<h1>মেয়াদ শেষ</h1>
 <div class="card" id="subInfo"></div>
-<button onclick="paid()">টাকা পাঠাইছি</button>
-<button class="back" onclick="logout()">লগআউট</button>
-</div>
-
-<div id="admin" style="display:none">
-<h1>অ্যাডমিন প্যানেল</h1>
-<label>টাকা নেওয়ার নাম্বার (বিকাশ/নগদ)</label><input id="sNum" type="tel" inputmode="numeric">
-<label>ফ্রি ট্রায়াল (দিন)</label><input id="sTrial" type="number" inputmode="numeric">
-<label>মাসিক চার্জ (টাকা)</label><input id="sMonth" type="number" inputmode="numeric">
-<label>বাৎসরিক চার্জ (টাকা)</label><input id="sYear" type="number" inputmode="numeric">
-<label>অ্যাডমিন পিন বদলাও</label><input id="sAdminPass" type="tel" inputmode="numeric">
-<button onclick="saveSettings()">সেটিং সেভ করো</button>
-<h1>কাস্টমার তালিকা</h1>
-<div id="userList"></div>
-<button class="logout" onclick="logout()">লগআউট</button>
 </div>
 
 <div id="app" style="display:none">
-<div id="home">
-<img class="logo" src="IMG-20261230-WA0107.webp">
-<h1>PayBox Tally Khata</h1>
-<div class="card" id="myInfo"></div>
-<button class="big b1" onclick="openBook('baki')">📒 বাকির খাতা</button>
-<button class="big b2" onclick="openBook('supplier')">🏭 সাপ্লায়ার হিসাব</button>
-<button class="big b3" onclick="openBook('stock')">📦 স্টক হিসাব</button>
-<button class="sub" onclick="showSub()">💳 অ্যাড ব্যালেন্স / সাবস্ক্রিপশন</button>
-<button class="backup" onclick="backup()">💾 ডাটা ব্যাকআপ</button>
-<button class="logout" onclick="logout()">লগআউট</button>
-</div>
-
-<div id="book" style="display:none">
-<button class="back" onclick="goHome()">⬅ পিছনে যাও</button>
-<h1 id="title"></h1>
-<div class="sum"><div>মোট পাওনা<b class="green" id="plus"></b></div>
-<div>মোট দেনা<b class="red" id="minus"></b></div></div>
-<input id="nm"><input id="dt" type="date">
-<input id="desc" placeholder="বিবরণ: কিসের জন্য?">
-<select id="type"><option value="1">যোগ (+ পাওনা বাড়লো)</option><option value="-1">বিয়োগ (- টাকা পেলাম/দিলাম)</option></select>
-<input id="amt" type="number" inputmode="numeric" placeholder="টাকার পরিমাণ">
-<label>ছবি বসাও (কাস্টমারের ছবি)</label>
-<input id="photo" type="file" accept="image/*">
-<button id="btn" onclick="add()">যোগ করো</button>
-<button id="cancel" onclick="resetForm()">বাতিল করো</button>
-<div id="list"></div></div>
+<h1>আমার তালিকা</h1>
+<div class="small" id="expInfo"></div>
+<input id="custName" placeholder="কাস্টমারের নাম লেখো">
+<button onclick="addCust()">➕ কাস্টমার যোগ করো</button>
+<input id="search" placeholder="🔍 নাম খুঁজো" oninput="show()">
+<div id="list"></div>
+<button style="background:#d33" onclick="location.reload()">লগআউট</button>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-let cur='baki',editIndex=-1,photoData='',me=null;
-let all=JSON.parse(localStorage.getItem('paybox4')||'{"stock":[],"supplier":[],"baki":[]}');
+const bn=n=>(+n).toLocaleString('bn-BD');
 let users=JSON.parse(localStorage.getItem('payboxUsers')||'[]');
-let set=JSON.parse(localStorage.getItem('payboxSettings')||'{"num":"","trial":30,"month":100,"year":1000,"adminPass":"1234"}');
-const names={baki:'বাকির খাতা',supplier:'সাপ্লায়ার হিসাব',stock:'স্টক হিসাব'};
-const ph={baki:'কাস্টমারের নাম',supplier:'সাপ্লায়ারের নাম',stock:'পণ্যের নাম'};
-const days=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+let set=Object.assign({num:'',trial:30,month:100,monthDur:1,year:1000,yearDur:12,adminPass:'1234'},JSON.parse(localStorage.getItem('payboxSettings')||'{}'));
+let me=null,custs=[];
 function saveUsers(){localStorage.setItem('payboxUsers',JSON.stringify(users))}
-function openPin(){$('login').style.display='none';$('pinPage').style.display='block'}
-function backLogin(){$('pinPage').style.display='none';$('login').style.display='block'}
-function checkPin(){if($('pin').value==set.adminPass){$('pinPage').style.display='none';showAdmin()}else alert('পিন ভুল, আবার লেখো')}
-function doSignup(){let p=$('phone').value.trim(),w=$('pass').value;if(!p||!w)return alert('নাম্বার আর পাসওয়ার্ড লেখো');if(users.find(u=>u.p==p))return alert('এই নাম্বারে অ্যাকাউন্ট আছে, লগইন করো');let u={p,w,exp:Date.now()+set.trial*864e5,blocked:false,req:''};users.push(u);saveUsers();me=u;enter()}
-function doLogin(){let p=$('phone').value.trim(),w=$('pass').value;let u=users.find(u=>u.p==p&&u.w==w);if(!u)return alert('নাম্বার বা পাসওয়ার্ড ভুল');me=u;enter()}
-function enter(){if(me.blocked)return alert('অ্যাকাউন্ট বন্ধ আছে, অ্যাডমিনের সাথে যোগাযোগ করো');$('login').style.display='none';if(Date.now()>me.exp)return showSub();$('app').style.display='block';$('myInfo').innerHTML='নাম্বার: <b>'+me.p+'</b><br>মেয়াদ আছে: <b>'+new Date(me.exp).toLocaleDateString('bn-BD')+'</b>'}
-function showSub(){$('login').style.display='none';$('app').style.display='none';$('subPage').style.display='block';$('subInfo').innerHTML='<b>অ্যাড ব্যালেন্স / সাবস্ক্রিপশন কিনো</b><br><br>মাসিক: <b>৳ '+set.month+'</b><br>বাৎসরিক: <b>৳ '+set.year+'</b><br><br>টাকা পাঠাও এই নাম্বারে:<br><b style="font-size:26px">'+(set.num||'নাম্বার দেওয়া হয় নাই')+'</b><br><br>টাকা পাঠিয়ে নিচের বাটনে চাপ দাও, অ্যাডমিন চালু করে দিবে।'}
-function paid(){me.req='টাকা পাঠাইছে: '+new Date().toLocaleString('bn-BD');saveUsers();alert('খবর পাঠানো হইছে, অ্যাডমিন চালু করে দিলে ঢুকতে পারবা')}
-function showAdmin(){$('login').style.display='none';$('admin').style.display='block';$('sNum').value=set.num;$('sTrial').value=set.trial;$('sMonth').value=set.month;$('sYear').value=set.year;$('sAdminPass').value=set.adminPass;showUsers()}
-function saveSettings(){set={num:$('sNum').value.trim(),trial:+$('sTrial').value||0,month:+$('sMonth').value||0,year:+$('sYear').value||0,adminPass:$('sAdminPass').value.trim()||'1234'};localStorage.setItem('payboxSettings',JSON.stringify(set));alert('সেভ হইছে')}
-function showUsers(){$('userList').innerHTML=users.length?users.map((u,i)=>`<div class="card"><b>${u.p}</b><div class="small">মেয়াদ: ${new Date(u.exp).toLocaleDateString('bn-BD')} ${u.blocked?'| <b class="red">বন্ধ</b>':''}</div>${u.req?'<div class="small" style="color:#ef6c00"><b>'+u.req+'</b></div>':''}<button class="ed" onclick="extend(${i},30)">১ মাস বাড়াও</button><button class="ed" onclick="extend(${i},365)">১ বছর বাড়াও</button><button class="ed" onclick="resetPass(${i})">পাসওয়ার্ড রিসেট</button><button class="del" onclick="toggleBlock(${i})">${u.blocked?'চালু করো':'বন্ধ করো'}</button></div>`).join(''):'<div class="card">এখনো কোনো কাস্টমার নাই</div>'}
-function extend(i,d){let u=users[i];u.exp=Math.max(Date.now(),u.exp)+d*864e5;u.req='';saveUsers();showUsers();alert('মেয়াদ বাড়ানো হইছে')}
-function resetPass(i){let w=prompt('নতুন পাসওয়ার্ড লেখো');if(!w)return;users[i].w=w;saveUsers();alert('নতুন পাসওয়ার্ড বসছে: '+w)}
-function toggleBlock(i){users[i].blocked=!users[i].blocked;saveUsers();showUsers()}
-function logout(){location.reload()}
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:'application/json'}));a.download='paybox-backup.json';a.click()}
-function openBook(k){cur=k;$('home').style.display='none';$('book').style.display='block';$('title').textContent=names[k];$('nm').placeholder=ph[k];$('amt').placeholder=k=='stock'?'পরিমাণ কত?':'টাকার পরিমাণ';resetForm();show()}
-function goHome(){$('book').style.display='none';$('home').style.display='block'}
-$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=200;let x=c.getContext('2d');let s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,200,200);photoData=c.toDataURL('image/jpeg',.7)};img.src=URL.createObjectURL(f)};
-function save(){localStorage.setItem('paybox4',JSON.stringify(all));show()}
-function resetForm(){editIndex=-1;photoData='';$('nm').value='';$('desc').value='';$('amt').value='';$('photo').value='';$('type').value='1';$('dt').value=new Date().toISOString().slice(0,10);$('btn').textContent='যোগ করো';$('cancel').style.display='none'}
-function add(){let n=$('nm').value.trim(),a=+$('amt').value,d=$('dt').value;if(!n||!a||!d)return alert('নাম, তারিখ আর টাকা/পরিমাণ লেখো');let item={n,a:a*+$('type').value,d,ds:$('desc').value.trim(),img:photoData};if(editIndex>=0){if(!item.img)item.img=all[cur][editIndex].img;all[cur][editIndex]=item}else all[cur].push(item);resetForm();save()}
-function edit(i){let x=all[cur][i];editIndex=i;$('nm').value=x.n;$('amt').value=Math.abs(x.a);$('type').value=x.a>=0?'1':'-1';$('dt').value=x.d;$('desc').value=x.ds||'';$('btn').textContent='বদলে সংরক্ষণ করো';$('cancel').style.display='block';window.scrollTo(0,0)}
-function del(i){if(confirm('মুছে ফেলবা?')){all[cur].splice(i,1);save()}}
-function show(){let p=0,m=0;$('list').innerHTML=all[cur].map((x,i)=>{if(x.a>=0)p+=x.a;else m+=-x.a;let day=days[new Date(x.d+'T00:00:00').getDay()];let pic=x.img?`<img src="${x.img}">`:`<div class="avatar">${x.n[0]}</div>`;return `<div class="card flex">${pic}<div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:20px">${x.n}</b><b class="${x.a>=0?'green':'red'}">${cur=='stock'?x.a:'৳ '+x.a}</b></div><div class="small">তারিখ: ${x.d}, ${day}</div><div class="small">বিবরণ: ${x.ds||'-'}</div><div style="margin-top:8px"><button class="ed" onclick="edit(${i})">এডিট</button><button class="del" onclick="del(${i})">মুছো</button></div></div></div>`}).join('');$('plus').textContent=(cur=='stock'?'':'৳ ')+p;$('minus').textContent=(cur=='stock'?'':'৳ ')+m}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+function saveCusts(){localStorage.setItem('tally_'+me.p,JSON.stringify(custs))}
+function register(){
+ let p=$('phone').value.trim(),w=$('pass').value.trim();
+ if(!p||!w)return alert('নাম্বার আর পাসওয়ার্ড লেখো');
+ if(users.find(u=>u.p==p))return alert('এই নাম্বারে অ্যাকাউন্ট আছে, ঢোকো বাটনে চাপ দাও');
+ users.push({p,w,exp:Date.now()+set.trial*864e5,blocked:false,req:''});saveUsers();
+ alert('অ্যাকাউন্ট হইছে, '+bn(set.trial)+' দিন ফ্রি পাইছো');login();
+}
+function login(){
+ let p=$('phone').value.trim(),w=$('pass').value.trim();
+ me=users.find(u=>u.p==p&&u.w==w);
+ if(!me)return alert('নাম্বার বা পাসওয়ার্ড ভুল');
+ if(me.blocked)return alert('তোমার অ্যাকাউন্ট বন্ধ করা হইছে');
+ $('loginPage').style.display='none';
+ if(Date.now()>me.exp){showSub();return}
+ custs=JSON.parse(localStorage.getItem('tally_'+me.p)||'[]');
+ $('app').style.display='block';
+ $('expInfo').innerText='মেয়াদ আছে: '+new Date(me.exp).toLocaleDateString('bn-BD')+' পর্যন্ত';
+ show();
+}
+function showSub(){
+ $('subPage').style.display='block';
+ $('subInfo').innerHTML='<p>টাকা পাঠাও এই নাম্বারে (বিকাশ/নগদ): <b>'+set.num+'</b></p>'
+ +'<button onclick="reqSub(\'মাসিক প্যাকেজ চাই\')">'+bn(set.monthDur)+' মাসের প্যাকেজ: '+bn(set.month)+' টাকা</button>'
+ +'<button onclick="reqSub(\'বাৎসরিক প্যাকেজ চাই\')" style="background:#1565c0">'+bn(set.yearDur)+' মাসের প্যাকেজ: '+bn(set.year)+' টাকা</button>'
+ +'<p class="small">টাকা পাঠিয়ে বাটনে চাপ দাও, অ্যাডমিন মেয়াদ বাড়িয়ে দিবে</p>';
+}
+function reqSub(t){me.req=t+' ('+me.p+')';saveUsers();alert('অ্যাডমিনকে জানানো হইছে')}
+function addCust(){
+ let n=$('custName').value.trim();if(!n)return alert('আগে কাস্টমারের নাম লেখো');
+ custs.unshift({name:n,items:[]});$('custName').value='';saveCusts();show();
+}
+function totals(c){
+ let g=0,d=0;c.items.forEach(x=>{if(x.t=='g')g+=x.a;else d+=x.a});
+ return{g,d,bal:g-d};
+}
+function show(){
+ let q=($('search').value||'').trim();
+ $('list').innerHTML=custs.map((c,i)=>{
+  if(q&&!c.name.includes(q))return'';
+  let t=totals(c);
+  return `<div class="card">
+  <div class="name">${c.name}</div>
+  <div class="bal" style="color:${t.bal>=0?'#0a7d3b':'#d33'}">${t.bal>=0?'➕':'➖'} ${bn(Math.abs(t.bal))} টাকা</div>
+  <div class="tot"><div class="got">পেলাম<br>${bn(t.g)} টাকা</div><div class="gave">দিলাম<br>${bn(t.d)} টাকা</div></div>
+  <div class="two">
+    <div><label class="lg">পেলাম ➕</label><input class="inG" id="g${i}" type="number" inputmode="numeric" placeholder="০"></div>
+    <div><label class="lr">দিলাম ➖</label><input class="inR" id="d${i}" type="number" inputmode="numeric" placeholder="০"></div>
+  </div>
+  <button onclick="addMoney(${i})">হিসাব যোগ করো</button>
+  ${c.items.slice(0,10).map((x,j)=>`<div class="hist"><span>${x.date} — ${x.t=='g'?'<b style="color:#0a7d3b">পেলাম +'+bn(x.a)+'</b>':'<b style="color:#d33">দিলাম -'+bn(x.a)+'</b>'}</span><button onclick="delItem(${i},${j})">মুছো</button></div>`).join('')}
+  <button class="del" onclick="delCust(${i})">কাস্টমার মুছো</button>
+  </div>`;
+ }).join('')||'<div class="card">এখনো কোনো কাস্টমার নাই</div>';
+}
+function addMoney(i){
+ let g=+$('g'+i).value||0,d=+$('d'+i).value||0;
+ if(!g&&!d)return alert('বামে পেলাম অথবা ডানে দিলাম, এক ঘরে টাকা লেখো');
+ let date=new Date().toLocaleDateString('bn-BD');
+ if(g)custs[i].items.unshift({t:'g',a:g,date});
+ if(d)custs[i].items.unshift({t:'d',a:d,date});
+ saveCusts();show();
+}
+function delItem(i,j){if(confirm('এই হিসাবটা মুছবা?')){custs[i].items.splice(j,1);saveCusts();show()}}
+function delCust(i){if(confirm(custs[i].name+' কে পুরা মুছবা?')){custs.splice(i,1);saveCusts();show()}}
 </script></body></html>
