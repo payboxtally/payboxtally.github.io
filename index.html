@@ -7,22 +7,20 @@
 <title>বাকির খাতা</title>
 <style>
 *{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#eef5f0;padding:16px;padding-bottom:70px}
-h1{text-align:center;color:#0a7d3b}.logo{display:block;width:130px;height:130px;object-fit:cover;border-radius:24px;margin:0 auto}
+h1{text-align:center;color:#0a7d3b}.logo{display:block;width:120px;height:120px;object-fit:cover;border-radius:24px;margin:0 auto}
 input,button,a.btn{display:block;width:100%;padding:14px;margin:6px 0;font-size:18px;border-radius:12px;border:1px solid #ccc;background:#fff;text-align:center;text-decoration:none}
 button,a.btn{background:#0a7d3b;color:#fff;border:0;font-weight:bold}
 .card{background:#fff;padding:14px;margin:10px 0;border-radius:16px;box-shadow:0 2px 6px #0001}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0}
 .icon{background:#fff;border-radius:18px;padding:18px 4px;text-align:center;cursor:pointer;box-shadow:0 2px 6px #0001}
-.icon .em{font-size:44px;line-height:1.2}
-.icon .tx{font-size:16px;font-weight:bold;margin-top:6px}
+.icon .em{font-size:44px}.icon .tx{font-size:16px;font-weight:bold;margin-top:6px}
 .tot{display:flex;gap:10px;text-align:center}
 .tot div{flex:1;background:#fff;padding:14px;border-radius:16px;font-size:18px}
 .tot b{display:block;font-size:28px;margin-top:4px}
 .green{color:#0a7d3b}.red{color:#d33}
 .cust{display:flex;align-items:center;gap:12px;cursor:pointer}
 .avatar{width:60px;height:60px;border-radius:50%;background:#0a7d3b;color:#fff;font-size:26px;font-weight:bold;display:flex;align-items:center;justify-content:center;object-fit:cover;flex:none}
-.cust .nm{flex:1;font-size:20px;font-weight:bold}
-.cust .amt{font-size:20px;font-weight:bold}
+.cust .nm{flex:1;font-size:20px;font-weight:bold}.cust .amt{font-size:20px;font-weight:bold}
 .small{color:#555;font-size:15px;text-align:center}
 .two{display:flex;gap:8px}.two div{flex:1}
 .two label{font-weight:bold;display:block;text-align:center;margin-top:8px}
@@ -35,27 +33,15 @@ button,a.btn{background:#0a7d3b;color:#fff;border:0;font-weight:bold}
 .bar{position:fixed;left:0;right:0;bottom:0;height:52px;background:#0a7d3b}
 .plan{cursor:pointer;border:3px solid #ddd;text-align:center}
 .plan.sel{border-color:#0a7d3b;background:#e6f6ec}
-.plan .dur{font-size:22px;font-weight:bold}
-.plan .price{font-size:34px;font-weight:bold;color:#0a7d3b}
-.paynum{font-size:30px;font-weight:bold;text-align:center;letter-spacing:1px}
+.plan .dur{font-size:22px;font-weight:bold}.plan .price{font-size:34px;font-weight:bold;color:#0a7d3b}
+.paynum{font-size:30px;font-weight:bold;text-align:center}
 #shotPrev{width:100%;border-radius:12px;display:none;margin:6px 0}
 .qty{display:flex;gap:8px;align-items:center}
 .qty button{width:56px;flex:none;font-size:24px;padding:8px 0}
 .qty .n{flex:1;text-align:center;font-size:22px;font-weight:bold}
 </style></head><body>
-
-<div id="loginPage">
-<img class="logo" src="IMG-20261230-WA0107.webp">
-<h1>বাকির খাতা</h1>
-<input id="phone" type="tel" inputmode="numeric" placeholder="মোবাইল নাম্বার">
-<input id="pass" type="password" inputmode="numeric" placeholder="পাসওয়ার্ড">
-<button onclick="login()">ঢোকো</button>
-<button style="background:#1565c0" onclick="register()">নতুন অ্যাকাউন্ট খোলো</button>
-<div id="helpLogin"></div>
-</div>
-
-<div id="home" style="display:none">
-<img class="logo" style="width:90px;height:90px" src="IMG-20261230-WA0107.webp">
-<h1>বাকির খাতা</h1>
-<div class="small" id="expInfo"></div>
-<div class="
+<div id="page"></div><div class="bar"></div>
+<script src="a.js"></script>
+<script src="b.js"></script>
+<script src="c.js"></script>
+</body></html>
