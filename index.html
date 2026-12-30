@@ -18,43 +18,59 @@ button{background:#0a7d3b;color:#fff;border:0;font-weight:bold}
 .small{color:#555;font-size:15px;margin-top:3px}
 .ed{width:auto;background:#f39c12;padding:8px 14px;margin-right:6px}
 .del{width:auto;background:#d33;padding:8px 14px}
-#cancel{background:#888;display:none}.back{background:#555}
+#cancel{background:#888;display:none}.back{background:#555}.out{background:#d33}
 </style></head><body>
-<div id="home"><h1>PayBox Tally</h1>
+
+<div id="login"><h1>PayBox Tally</h1>
+<input id="phone" type="tel" placeholder="মোবাইল নাম্বার">
+<input id="pass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+<button onclick="doLogin()">লগইন করো</button>
+<button class="b2" onclick="doSignup()">নতুন অ্যাকাউন্ট খোলো</button>
+<p id="msg" style="text-align:center;color:#d33"></p></div>
+
+<div id="home" style="display:none"><h1>PayBox Tally</h1>
 <button class="big b1" onclick="openBook('baki')">📒 বাকির খাতা</button>
 <button class="big b2" onclick="openBook('supplier')">🏭 সাপ্লায়ার হিসাব</button>
-<button class="big b3" onclick="openBook('stock')">📦 স্টক হিসাব</button></div>
+<button class="big b3" onclick="openBook('stock')">📦 স্টক হিসাব</button>
+<button class="out" onclick="firebase.auth().signOut()">লগআউট</button></div>
 
 <div id="book" style="display:none">
 <button class="back" onclick="goHome()">⬅ পিছনে যাও</button>
 <h1 id="title"></h1>
-<div class="sum"><div>মোট পাওনা<b class="green" id="plus"></b></div>
-<div>মোট দেনা<b class="red" id="minus"></b></div></div>
+<div class="sum"><div id="plusLabel">মোট পাওনা<b class="green" id="plus"></b></div>
+<div id="minusLabel">মোট দেনা<b class="red" id="minus"></b></div></div>
 <input id="nm"><input id="dt" type="date">
 <input id="desc" placeholder="বিবরণ: কিসের জন্য?">
-<select id="type"><option value="1">যোগ (+ পাওনা বাড়লো)</option><option value="-1">বিয়োগ (- টাকা পেলাম/দিলাম)</option></select>
-<input id="amt" type="number" placeholder="টাকার পরিমাণ">
-<label>ছবি বসাও (কাস্টমারের ছবি)</label>
-<input id="photo" type="file" accept="image/*">
+<select id="type"><option value="1">যোগ (+)</option><option value="-1">বিয়োগ (-)</option></select>
+<input id="amt" type="number">
+<label>ছবি বসাও</label><input id="photo" type="file" accept="image/*">
 <button id="btn" onclick="add()">যোগ করো</button>
 <button id="cancel" onclick="resetForm()">বাতিল করো</button>
 <div id="list"></div></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+firebase.initializeApp({apiKey:"AIzaSyC-NEmK2gUyynbRcMBj4EU0dd3FwGDRLAM",authDomain:"paybox-tally-khata.firebaseapp.com",projectId:"paybox-tally-khata",storageBucket:"paybox-tally-khata.firebasestorage.app",messagingSenderId:"521914988821",appId:"1:521914988821:web:30dff8eeffd5d70f79911c"});
 const $=id=>document.getElementById(id);
-let cur='baki',editIndex=-1,photoData='';
-let all=JSON.parse(localStorage.getItem('paybox4')||'{"stock":[],"supplier":[],"baki":[]}');
+let user=null,cur='baki',editIndex=-1,photoData='';
+let all={stock:[],supplier:[],baki:[]};
 const names={baki:'বাকির খাতা',supplier:'সাপ্লায়ার হিসাব',stock:'স্টক হিসাব'};
 const ph={baki:'কাস্টমারের নাম',supplier:'সাপ্লায়ারের নাম',stock:'পণ্যের নাম'};
 const days=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
-function openBook(k){cur=k;$('home').style.display='none';$('book').style.display='block';$('title').textContent=names[k];$('nm').placeholder=ph[k];$('amt').placeholder=k=='stock'?'পরিমাণ কত?':'টাকার পরিমাণ';resetForm();show()}
+function mail(){return $('phone').value.trim().replace(/\D/g,'')+'@paybox.app'}
+function doSignup(){firebase.auth().createUserWithEmailAndPassword(mail(),$('pass').value).catch(e=>$('msg').textContent='হয় নাই: নাম্বার ঠিক আছে তো? পাসওয়ার্ড ৬ অক্ষরের বেশি দাও। হয়তো এই নাম্বারে অ্যাকাউন্ট আগেই আছে, লগইন করো।')}
+function doLogin(){firebase.auth().signInWithEmailAndPassword(mail(),$('pass').value).catch(e=>$('msg').textContent='হয় নাই: নাম্বার বা পাসওয়ার্ড ভুল। অ্যাকাউন্ট না থাকলে আগে নতুন অ্যাকাউন্ট খোলো।')}
+firebase.auth().onAuthStateChanged(u=>{user=u;$('login').style.display=u?'none':'block';$('home').style.display=u?'block':'none';$('book').style.display='none';if(u)firebase.firestore().doc('users/'+u.uid).onSnapshot(s=>{if(s.exists()&&s.data().all)all=s.data().all;show()})});
+function save(){firebase.firestore().doc('users/'+user.uid).set({all});show()}
+function openBook(k){cur=k;$('home').style.display='none';$('book').style.display='block';$('title').textContent=names[k];$('nm').placeholder=ph[k];$('amt').placeholder=k=='stock'?'পরিমাণ কত?':'টাকার পরিমাণ';$('plusLabel').firstChild.textContent=k=='stock'?'মোট স্টক এসেছে':'মোট পাওনা';$('minusLabel').firstChild.textContent=k=='stock'?'মোট বিক্রি হয়েছে':'মোট দেনা';resetForm();show()}
 function goHome(){$('book').style.display='none';$('home').style.display='block'}
-$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=200;let x=c.getContext('2d');let s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,200,200);photoData=c.toDataURL('image/jpeg',.7)};img.src=URL.createObjectURL(f)};
-function save(){localStorage.setItem('paybox4',JSON.stringify(all));show()}
+$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=160;let x=c.getContext('2d');let s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);photoData=c.toDataURL('image/jpeg',.6)};img.src=URL.createObjectURL(f)};
 function resetForm(){editIndex=-1;photoData='';$('nm').value='';$('desc').value='';$('amt').value='';$('photo').value='';$('type').value='1';$('dt').value=new Date().toISOString().slice(0,10);$('btn').textContent='যোগ করো';$('cancel').style.display='none'}
 function add(){let n=$('nm').value.trim(),a=+$('amt').value,d=$('dt').value;if(!n||!a||!d)return alert('নাম, তারিখ আর টাকা/পরিমাণ লেখো');let item={n,a:a*+$('type').value,d,ds:$('desc').value.trim(),img:photoData};if(editIndex>=0){if(!item.img)item.img=all[cur][editIndex].img;all[cur][editIndex]=item}else all[cur].push(item);resetForm();save()}
 function edit(i){let x=all[cur][i];editIndex=i;$('nm').value=x.n;$('amt').value=Math.abs(x.a);$('type').value=x.a>=0?'1':'-1';$('dt').value=x.d;$('desc').value=x.ds||'';$('btn').textContent='বদলে সংরক্ষণ করো';$('cancel').style.display='block';window.scrollTo(0,0)}
 function del(i){if(confirm('মুছে ফেলবা?')){all[cur].splice(i,1);save()}}
-function show(){let p=0,m=0;$('list').innerHTML=all[cur].map((x,i)=>{if(x.a>=0)p+=x.a;else m+=-x.a;let day=days[new Date(x.d+'T00:00:00').getDay()];let pic=x.img?`<img src="${x.img}">`:`<div class="avatar">${x.n[0]}</div>`;return `<div class="card">${pic}<div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:20px">${x.n}</b><b class="${x.a>=0?'green':'red'}">${cur=='stock'?x.a:'৳ '+x.a}</b></div><div class="small">তারিখ: ${x.d}, ${day}</div><div class="small">বিবরণ: ${x.ds||'-'}</div><div style="margin-top:8px"><button class="ed" onclick="edit(${i})">এডিট</button><button class="del" onclick="del(${i})">মুছো</button></div></div></div>`}).join('');$('plus').textContent=(cur=='stock'?'':'৳ ')+p;$('minus').textContent=(cur=='stock'?'':'৳ ')+m}
+function show(){if($('book').style.display=='none')return;let p=0,m=0;$('list').innerHTML=all[cur].map((x,i)=>{if(x.a>=0)p+=x.a;else m+=-x.a;let day=days[new Date(x.d+'T00:00:00').getDay()];let pic=x.img?`<img src="${x.img}">`:`<div class="avatar">${x.n[0]}</div>`;return `<div class="card">${pic}<div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:20px">${x.n}</b><b class="${x.a>=0?'green':'red'}">${cur=='stock'?x.a:'৳ '+x.a}</b></div><div class="small">তারিখ: ${x.d}, ${day}</div><div class="small">বিবরণ: ${x.ds||'-'}</div><div style="margin-top:8px"><button class="ed" onclick="edit(${i})">এডিট</button><button class="del" onclick="del(${i})">মুছো</button></div></div></div>`}).join('');$('plus').textContent=(cur=='stock'?'':'৳ ')+p;$('minus').textContent=(cur=='stock'?'':'৳ ')+m}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
