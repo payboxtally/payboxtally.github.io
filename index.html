@@ -5,45 +5,56 @@
 <link rel="manifest" href="manifest.json">
 <title>PayBox Tally</title>
 <style>
-body{font-family:sans-serif;margin:0;background:#f4f6f8;padding:16px}
-h1{text-align:center;color:#0a7d3b;margin:6px}
-.tabs{display:flex;gap:6px;margin:12px 0}
-.tabs button{background:#ddd;color:#333;font-size:16px;padding:12px 4px}
-.tabs button.on{background:#0a7d3b;color:#fff}
-input,button{width:100%;padding:14px;margin:6px 0;font-size:18px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}
+*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#eef3f0;padding:16px}
+h1{text-align:center;color:#0a7d3b}
+.big{display:block;width:100%;padding:34px 10px;margin:16px 0;font-size:28px;font-weight:bold;color:#fff;border:0;border-radius:20px}
+.b1{background:#0a7d3b}.b2{background:#1565c0}.b3{background:#ef6c00}
+input,select,button{width:100%;padding:14px;margin:6px 0;font-size:18px;border-radius:12px;border:1px solid #ccc}
 button{background:#0a7d3b;color:#fff;border:0;font-weight:bold}
-.card{background:#fff;padding:14px;margin:10px 0;border-radius:12px}
-.row{display:flex;justify-content:space-between}
-.small{color:#555;font-size:15px;margin-top:4px}
-.ed{width:auto;background:#f39c12;padding:8px 12px;margin-right:6px}
-.del{width:auto;background:#d33;padding:8px 12px}
-#total{font-size:22px;font-weight:bold;text-align:center;background:#fff;padding:16px;border-radius:12px}
-#cancel{background:#888;display:none}
+.sum{display:flex;gap:10px}.sum div{flex:1;background:#fff;border-radius:16px;padding:16px;text-align:center;font-size:18px}
+.sum b{display:block;font-size:26px;margin-top:6px}.green{color:#0a7d3b}.red{color:#d33}
+.card{background:#fff;padding:14px;margin:10px 0;border-radius:16px;display:flex;gap:12px}
+.card img,.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#0a7d3b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;flex:none}
+.small{color:#555;font-size:15px;margin-top:3px}
+.ed{width:auto;background:#f39c12;padding:8px 14px;margin-right:6px}
+.del{width:auto;background:#d33;padding:8px 14px}
+#cancel{background:#888;display:none}.back{background:#555}
 </style></head><body>
-<h1>PayBox Tally</h1>
-<div class="tabs">
-<button id="t-stock" onclick="tab('stock')">স্টক হিসাব</button>
-<button id="t-supplier" onclick="tab('supplier')">সাপ্লায়ার হিসাব</button>
-<button id="t-baki" onclick="tab('baki')">বাকির খাতা</button>
-</div>
+<div id="home"><h1>PayBox Tally</h1>
+<button class="big b1" onclick="openBook('baki')">📒 বাকির খাতা</button>
+<button class="big b2" onclick="openBook('supplier')">🏭 সাপ্লায়ার হিসাব</button>
+<button class="big b3" onclick="openBook('stock')">📦 স্টক হিসাব</button></div>
+
+<div id="book" style="display:none">
+<button class="back" onclick="goHome()">⬅ পিছনে যাও</button>
+<h1 id="title"></h1>
+<div class="sum"><div>মোট পাওনা<b class="green" id="plus"></b></div>
+<div>মোট দেনা<b class="red" id="minus"></b></div></div>
 <input id="nm"><input id="dt" type="date">
 <input id="desc" placeholder="বিবরণ: কিসের জন্য?">
-<input id="amt" type="number">
+<select id="type"><option value="1">যোগ (+ পাওনা বাড়লো)</option><option value="-1">বিয়োগ (- টাকা পেলাম/দিলাম)</option></select>
+<input id="amt" type="number" placeholder="টাকার পরিমাণ">
+<label>ছবি বসাও (কাস্টমারের ছবি)</label>
+<input id="photo" type="file" accept="image/*">
 <button id="btn" onclick="add()">যোগ করো</button>
 <button id="cancel" onclick="resetForm()">বাতিল করো</button>
-<p id="total"></p><div id="list"></div>
+<div id="list"></div></div>
+
 <script>
 const $=id=>document.getElementById(id);
-let cur='baki',editIndex=-1;
-let all=JSON.parse(localStorage.getItem('paybox3')||'{"stock":[],"supplier":[],"baki":[]}');
-const label={stock:['পণ্যের নাম','পরিমাণ কত?','মোট পরিমাণ: '],supplier:['সাপ্লায়ারের নাম','টাকার পরিমাণ','মোট: ৳ '],baki:['নাম লেখো','টাকার পরিমাণ','মোট বাকি: ৳ ']};
-function tab(k){cur=k;resetForm();['stock','supplier','baki'].forEach(x=>$('t-'+x).className=x==k?'on':'');$('nm').placeholder=label[k][0];$('amt').placeholder=label[k][1];show()}
-function save(){localStorage.setItem('paybox3',JSON.stringify(all));show()}
-function resetForm(){editIndex=-1;$('nm').value='';$('desc').value='';$('amt').value='';$('dt').value=new Date().toISOString().slice(0,10);$('btn').textContent='যোগ করো';$('cancel').style.display='none'}
-function add(){let n=$('nm').value.trim(),a=+$('amt').value,d=$('dt').value,ds=$('desc').value.trim();if(!n||!a||!d)return alert('নাম, তারিখ আর পরিমাণ/টাকা লেখো');let item={n,a,d,ds};if(editIndex>=0)all[cur][editIndex]=item;else all[cur].push(item);resetForm();save()}
-function edit(i){let x=all[cur][i];editIndex=i;$('nm').value=x.n;$('amt').value=x.a;$('dt').value=x.d;$('desc').value=x.ds||'';$('btn').textContent='বদলে সংরক্ষণ করো';$('cancel').style.display='block';window.scrollTo(0,0)}
+let cur='baki',editIndex=-1,photoData='';
+let all=JSON.parse(localStorage.getItem('paybox4')||'{"stock":[],"supplier":[],"baki":[]}');
+const names={baki:'বাকির খাতা',supplier:'সাপ্লায়ার হিসাব',stock:'স্টক হিসাব'};
+const ph={baki:'কাস্টমারের নাম',supplier:'সাপ্লায়ারের নাম',stock:'পণ্যের নাম'};
+const days=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+function openBook(k){cur=k;$('home').style.display='none';$('book').style.display='block';$('title').textContent=names[k];$('nm').placeholder=ph[k];$('amt').placeholder=k=='stock'?'পরিমাণ কত?':'টাকার পরিমাণ';resetForm();show()}
+function goHome(){$('book').style.display='none';$('home').style.display='block'}
+$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=200;let x=c.getContext('2d');let s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,200,200);photoData=c.toDataURL('image/jpeg',.7)};img.src=URL.createObjectURL(f)};
+function save(){localStorage.setItem('paybox4',JSON.stringify(all));show()}
+function resetForm(){editIndex=-1;photoData='';$('nm').value='';$('desc').value='';$('amt').value='';$('photo').value='';$('type').value='1';$('dt').value=new Date().toISOString().slice(0,10);$('btn').textContent='যোগ করো';$('cancel').style.display='none'}
+function add(){let n=$('nm').value.trim(),a=+$('amt').value,d=$('dt').value;if(!n||!a||!d)return alert('নাম, তারিখ আর টাকা/পরিমাণ লেখো');let item={n,a:a*+$('type').value,d,ds:$('desc').value.trim(),img:photoData};if(editIndex>=0){if(!item.img)item.img=all[cur][editIndex].img;all[cur][editIndex]=item}else all[cur].push(item);resetForm();save()}
+function edit(i){let x=all[cur][i];editIndex=i;$('nm').value=x.n;$('amt').value=Math.abs(x.a);$('type').value=x.a>=0?'1':'-1';$('dt').value=x.d;$('desc').value=x.ds||'';$('btn').textContent='বদলে সংরক্ষণ করো';$('cancel').style.display='block';window.scrollTo(0,0)}
 function del(i){if(confirm('মুছে ফেলবা?')){all[cur].splice(i,1);save()}}
-function show(){let t=0;$('list').innerHTML=all[cur].map((x,i)=>{t+=x.a;return `<div class="card"><div class="row"><b>${x.n}</b><b>${cur=='stock'?x.a:'৳ '+x.a}</b></div><div class="small">তারিখ: ${x.d}</div><div class="small">বিবরণ: ${x.ds||'-'}</div><div style="margin-top:8px"><button class="ed" onclick="edit(${i})">এডিট</button><button class="del" onclick="del(${i})">মুছো</button></div></div>`}).join('');$('total').textContent=label[cur][2]+t}
-tab('baki');
+function show(){let p=0,m=0;$('list').innerHTML=all[cur].map((x,i)=>{if(x.a>=0)p+=x.a;else m+=-x.a;let day=days[new Date(x.d+'T00:00:00').getDay()];let pic=x.img?`<img src="${x.img}">`:`<div class="avatar">${x.n[0]}</div>`;return `<div class="card">${pic}<div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:20px">${x.n}</b><b class="${x.a>=0?'green':'red'}">${cur=='stock'?x.a:'৳ '+x.a}</b></div><div class="small">তারিখ: ${x.d}, ${day}</div><div class="small">বিবরণ: ${x.ds||'-'}</div><div style="margin-top:8px"><button class="ed" onclick="edit(${i})">এডিট</button><button class="del" onclick="del(${i})">মুছো</button></div></div></div>`}).join('');$('plus').textContent=(cur=='stock'?'':'৳ ')+p;$('minus').textContent=(cur=='stock'?'':'৳ ')+m}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
