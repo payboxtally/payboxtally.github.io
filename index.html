@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PayBox Tally</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f6f8;padding:16px}
+h1{text-align:center;color:#0a7d3b}
+input,button{width:100%;padding:14px;margin:6px 0;font-size:18px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}
+button{background:#0a7d3b;color:#fff;border:0;font-weight:bold}
+.card{background:#fff;padding:14px;margin:10px 0;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.del{width:auto;background:#d33;padding:8px 12px}
+#total{font-size:24px;font-weight:bold;text-align:center;background:#fff;padding:16px;border-radius:12px}
+</style></head><body>
+<h1>PayBox Tally</h1>
+<input id="name" placeholder="নাম লেখো">
+<input id="amount" type="number" placeholder="টাকার পরিমাণ">
+<button onclick="add()">যোগ করো</button>
+<p id="total"></p><div id="list"></div>
+<script>
+let data=JSON.parse(localStorage.getItem('paybox')||'[]');
+function save(){localStorage.setItem('paybox',JSON.stringify(data));show()}
+function add(){let n=name.value.trim(),a=+amount.value;if(!n||!a)return alert('নাম আর টাকা দুইটাই লেখো');data.push({n,a});name.value='';amount.value='';save()}
+function del(i){data.splice(i,1);save()}
+function show(){let t=0;list.innerHTML=data.map((x,i)=>{t+=x.a;return `<div class="card"><span><b>${x.n}</b><br>৳ ${x.a}</span><button class="del" onclick="del(${i})">মুছো</button></div>`}).join('');total.textContent='মোট: ৳ '+t}
+show();
+</script></body></html>
